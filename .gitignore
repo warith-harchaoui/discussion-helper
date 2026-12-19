@@ -7,3 +7,7 @@ __pycache__/
 build/
 dist/
 .venv/
+
+# study outputs: rerun to regenerate
+studies/full_duplex_*.json
+studies/full_duplex_clips/
