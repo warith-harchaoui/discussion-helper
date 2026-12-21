@@ -146,7 +146,7 @@ class Discussion:
                     # talking to an empty room.
                     continue
                 self.conversation.add(utterance)
-                await self._answer(utterance)
+                await self._answer()
         finally:
             self.conversation.floor = Floor.IDLE
         return self.conversation
@@ -194,7 +194,7 @@ class Discussion:
                 return
             yield turn
 
-    async def _answer(self, to: Utterance) -> None:
+    async def _answer(self) -> None:
         """Produce and speak one reply, stopping if the user cuts in."""
         timing = TurnTiming(endpoint_s=0.0)
         self.conversation.floor = Floor.THINKING
