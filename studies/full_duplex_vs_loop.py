@@ -74,7 +74,10 @@ QUESTIONS = {
         ("Quelle est la capitale de l'Australie ?", ["canberra"]),
         ("Combien de pattes a une araignée ?", ["huit", "8"]),
         ("Qui a écrit Les Misérables ?", ["hugo"]),
-        ("En quelle année a eu lieu la prise de la Bastille ?", ["1789", "dix-sept cent quatre-vingt-neuf", "mille sept cent quatre-vingt-neuf"]),
+        (
+            "En quelle année a eu lieu la prise de la Bastille ?",
+            ["1789", "dix-sept cent quatre-vingt-neuf", "mille sept cent quatre-vingt-neuf"],
+        ),
         ("Quel est le plus grand océan du monde ?", ["pacifique"]),
     ],
     "en": [
@@ -126,7 +129,16 @@ def _say(text: str, voice: str) -> np.ndarray:
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "x.wav"
         subprocess.run(
-            ["say", "-v", voice, "-o", str(out), "--file-format=WAVE", f"--data-format=LEI16@{SR}", text],
+            [
+                "say",
+                "-v",
+                voice,
+                "-o",
+                str(out),
+                "--file-format=WAVE",
+                f"--data-format=LEI16@{SR}",
+                text,
+            ],
             check=True,
         )
         pcm, rate = sf.read(out, dtype="float32")
@@ -138,7 +150,9 @@ def _say(text: str, voice: str) -> np.ndarray:
 
 def scenes(lang: str) -> dict[str, list[dict]]:
     """Every scene of one language, as steps: a clip and when to play it."""
-    q = [{"kind": "question", "text": t, "expect": e, "when": ("quiet",)} for t, e in QUESTIONS[lang]]
+    q = [
+        {"kind": "question", "text": t, "expect": e, "when": ("quiet",)} for t, e in QUESTIONS[lang]
+    ]
     p = []
     for a, b in PAUSES[lang]:
         p.append({"kind": "pause_a", "text": a, "when": ("quiet",)})
@@ -148,7 +162,9 @@ def scenes(lang: str) -> dict[str, list[dict]]:
         i.append({"kind": "open", "text": text, "when": ("quiet",)})
         i.append({"kind": "interrupt", "text": STOP[lang], "when": ("answer", CUT_IN_AFTER_S)})
         c.append({"kind": "open", "text": text, "when": ("quiet",)})
-        c.append({"kind": "backchannel", "text": BACKCHANNEL[lang], "when": ("answer", CUT_IN_AFTER_S)})
+        c.append(
+            {"kind": "backchannel", "text": BACKCHANNEL[lang], "when": ("answer", CUT_IN_AFTER_S)}
+        )
     return {"question": q, "pause": p, "interrupt": i, "backchannel": c}
 
 
@@ -235,7 +251,9 @@ class Microphone:
             if not self.log:
                 return now - self.t0 >= 1.0
             answered = self.speaker.first_start_after(self.last_end) is not None
-            return (answered and self.speaker.quiet_since(now) >= ASK_AFTER_QUIET_S) or since_user >= GIVE_UP_S
+            return (
+                answered and self.speaker.quiet_since(now) >= ASK_AFTER_QUIET_S
+            ) or since_user >= GIVE_UP_S
         if cue[0] == "answer":
             first = self.speaker.first_start_after(self.last_end)
             if first is None:
@@ -253,7 +271,9 @@ class Microphone:
             step = self.steps[self.i]
             self.i += 1
             if step.get("skipped"):
-                self.log.append({"kind": step["kind"], "text": step["text"], "skipped": step["skipped"]})
+                self.log.append(
+                    {"kind": step["kind"], "text": step["text"], "skipped": step["skipped"]}
+                )
             else:
                 self.playing, self.cursor = step, 0
                 self.log.append(
@@ -297,6 +317,7 @@ def run_loop(langs: list[str], out: pathlib.Path) -> None:
 
     import vocal_helper as voh
     import vocal_helper.nemotron_stream as ns
+
     from discussion_helper import Discussion, Policy, adapters
     from discussion_helper.adapters import LocalResponder, SpeakerVoice, VocalListener
 
@@ -344,7 +365,14 @@ def run_loop(langs: list[str], out: pathlib.Path) -> None:
                     stage.append({"ev": "first_sentence", "t": first, "after_s": first - t})
                 chars += len(s)
                 yield s
-            stage.append({"ev": "reply_text_done", "t": time.monotonic(), "gen_s": time.monotonic() - t, "chars": chars})
+            stage.append(
+                {
+                    "ev": "reply_text_done",
+                    "t": time.monotonic(),
+                    "gen_s": time.monotonic() - t,
+                    "chars": chars,
+                }
+            )
 
     class TimedVoice(SpeakerVoice):
         async def speak(self, sentence: str):  # noqa: ANN201
@@ -396,14 +424,19 @@ def run_loop(langs: list[str], out: pathlib.Path) -> None:
             "user": mic.log,
             "agent": speaker.segments,
             "stages": list(stage),
-            "texts": [{"speaker": u.speaker, "text": u.text, "interrupted": u.interrupted} for u in conversation.utterances],
+            "texts": [
+                {"speaker": u.speaker, "text": u.text, "interrupted": u.interrupted}
+                for u in conversation.utterances
+            ],
             "reported": [t.as_dict() for t in conversation.timings],
             "asr": {k: asr[k] - before[k] for k in asr},
         }
 
     async def main() -> list[dict]:
         rows = []
-        warm = [{"kind": "question", "text": QUESTIONS["fr"][0][0], "expect": [], "when": ("quiet",)}]
+        warm = [
+            {"kind": "question", "text": QUESTIONS["fr"][0][0], "expect": [], "when": ("quiet",)}
+        ]
         await one("fr", "warmup", warm)
         for lang in langs:
             for name, steps in scenes(lang).items():
@@ -424,7 +457,12 @@ def run_sophon(langs: list[str], out: pathlib.Path, home: pathlib.Path) -> None:
     from engine import Brain, Session  # type: ignore[import-not-found]
 
     t = time.time()
-    brain = Brain(str(home / "models-4b"), lang="en", voice="chelsie", sys_prompt=str(home / "app" / "system_prompt.json"))
+    brain = Brain(
+        str(home / "models-4b"),
+        lang="en",
+        voice="chelsie",
+        sys_prompt=str(home / "app" / "system_prompt.json"),
+    )
     brain.warmup()
     load_s = time.time() - t
 
@@ -472,7 +510,11 @@ def run_sophon(langs: list[str], out: pathlib.Path, home: pathlib.Path) -> None:
         }
 
     rows = []
-    one("en", "warmup", [{"kind": "question", "text": QUESTIONS["en"][0][0], "expect": [], "when": ("quiet",)}])
+    one(
+        "en",
+        "warmup",
+        [{"kind": "question", "text": QUESTIONS["en"][0][0], "expect": [], "when": ("quiet",)}],
+    )
     for lang in langs:
         for name, steps in scenes(lang).items():
             rows.append(one(lang, name, steps))
@@ -495,8 +537,17 @@ def analyse(row: dict) -> dict:
     """What a listener would have heard, from the user log and the agent segments."""
     segs = row["agent"]
     user = row["user"]
-    res: dict = {"latency": [], "premature": [], "stop": [], "not_stopped": 0, "bc_stopped": 0, "bc_resumed": 0, "bc_trials": 0,
-                 "trials_unanswered": 0, "too_short": 0}
+    res: dict = {
+        "latency": [],
+        "premature": [],
+        "stop": [],
+        "not_stopped": 0,
+        "bc_stopped": 0,
+        "bc_resumed": 0,
+        "bc_trials": 0,
+        "trials_unanswered": 0,
+        "too_short": 0,
+    }
 
     def first_after(t: float, until: float = float("inf")) -> float | None:
         starts = [s["start"] for s in segs if t <= s["start"] < until]
@@ -526,7 +577,9 @@ def analyse(row: dict) -> dict:
             else:
                 res["bc_trials"] += 1
                 res["bc_stopped"] += stopped
-                res["bc_resumed"] += stopped and first_after(seg["end"], seg["end"] + 4.0) is not None
+                res["bc_resumed"] += (
+                    stopped and first_after(seg["end"], seg["end"] + 4.0) is not None
+                )
     return res
 
 
@@ -538,10 +591,16 @@ def stage_rtf(row: dict) -> dict:
         sent = [e for e in st if e["ev"] == "sentence" and e["audio_s"]]
         out["tts_rtf"] = [e["synth_s"] / e["audio_s"] for e in sent]
         out["first_sentence_s"] = [e["after_s"] for e in st if e["ev"] == "first_sentence"]
-        out["llm_chars_per_s"] = [e["chars"] / e["gen_s"] for e in st if e["ev"] == "reply_text_done" and e["gen_s"] > 0]
+        out["llm_chars_per_s"] = [
+            e["chars"] / e["gen_s"] for e in st if e["ev"] == "reply_text_done" and e["gen_s"] > 0
+        ]
         a = row["asr"]
         out["asr_rtf"] = [a["compute_s"] / a["audio_s"]] if a["audio_s"] else []
-        ends = [u["end"] for u in row["user"] if "end" in u and u["kind"] in ("question", "pause_b", "open")]
+        ends = [
+            u["end"]
+            for u in row["user"]
+            if "end" in u and u["kind"] in ("question", "pause_b", "open")
+        ]
         heard = [e["t"] for e in st if e["ev"] == "heard"]
         out["hear_s"] = [min((h - e for h in heard if h >= e), default=None) for e in ends]
         out["synth_first_s"] = []
@@ -551,11 +610,17 @@ def stage_rtf(row: dict) -> dict:
                 out["synth_first_s"].append(nxt["synth_s"])
     else:
         ev = row["events"]
-        done = [e for e in ev if e.get("ev") == "reply_done" and not e.get("cancelled") and e.get("audio_s")]
+        done = [
+            e
+            for e in ev
+            if e.get("ev") == "reply_done" and not e.get("cancelled") and e.get("audio_s")
+        ]
         out["gen_rtf"] = [e["sec"] / e["audio_s"] for e in done]
         out["endpoint_s"] = [e["after_silence_s"] for e in ev if e.get("ev") == "reply_start"]
         out["reply_to_audio_s"] = [e["since_start"] for e in ev if e.get("ev") == "first_audio"]
-        out["tok1_s"] = [e.get("tok1") for e in ev if e.get("ev") == "first_audio" and e.get("tok1") is not None]
+        out["tok1_s"] = [
+            e.get("tok1") for e in ev if e.get("ev") == "first_audio" and e.get("tok1") is not None
+        ]
     return out
 
 
@@ -564,9 +629,16 @@ def correct(row: dict) -> list[tuple[str, str, bool]]:
     if row["system"] == "loop":
         replies = [t["text"] for t in row["texts"] if t["speaker"] == "agent"]
     else:
-        replies = [e["text"] for e in row["events"] if e.get("ev") == "reply_done" and not e.get("cancelled")]
+        replies = [
+            e["text"]
+            for e in row["events"]
+            if e.get("ev") == "reply_done" and not e.get("cancelled")
+        ]
     qs = [u for u in row["user"] if u["kind"] == "question"]
-    return [(q["text"], r, any(w in r.lower() for w in q["expect"])) for q, r in zip(qs, replies)]
+    return [
+        (q["text"], r, any(w in r.lower() for w in q["expect"]))
+        for q, r in zip(qs, replies, strict=False)
+    ]
 
 
 def report(files: list[pathlib.Path]) -> None:
@@ -589,9 +661,18 @@ def report(files: list[pathlib.Path]) -> None:
                     rtf.setdefault(k, []).extend(v)
             print(f"\n{system}")
             print(f"  end of speech -> first sound   {_med(agg['latency'])}")
-            print(f"  premature take-over in pause   {sum(agg['premature'])}/{len(agg['premature'])}")
-            print(f"  interrupt -> silence           {_med(agg['stop'])}  not stopped {agg['not_stopped']}, reply over before cue {agg['too_short']}")
-            print(f"  back-channel: stopped {agg['bc_stopped']}/{agg['bc_trials']}, resumed {agg['bc_resumed']}")
+            print(
+                f"  premature take-over in pause   {sum(agg['premature'])}/{len(agg['premature'])}"
+            )
+            print(
+                f"  interrupt -> silence           {_med(agg['stop'])}"
+                f"  not stopped {agg['not_stopped']},"
+                f" reply over before cue {agg['too_short']}"
+            )
+            print(
+                f"  back-channel: stopped {agg['bc_stopped']}/{agg['bc_trials']},"
+                f" resumed {agg['bc_resumed']}"
+            )
             print(f"  cues skipped (no answer)       {agg['trials_unanswered']}")
             for k, v in rtf.items():
                 print(f"  {k:<30} {_med(v)}")
@@ -614,7 +695,13 @@ def main() -> None:
     elif a.what == "sophon":
         run_sophon(a.lang, HERE / "full_duplex_sophon.json", a.sophon_home)
     else:
-        report([p for p in (HERE / "full_duplex_loop.json", HERE / "full_duplex_sophon.json") if p.exists()])
+        report(
+            [
+                p
+                for p in (HERE / "full_duplex_loop.json", HERE / "full_duplex_sophon.json")
+                if p.exists()
+            ]
+        )
 
 
 if __name__ == "__main__":
