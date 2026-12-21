@@ -42,7 +42,9 @@ Two interpreters, because Sophon ships its own MLX environment::
 
     python studies/full_duplex_vs_loop.py clips
     python studies/full_duplex_vs_loop.py loop
-    ~/sophon-mac/.venv/bin/python studies/full_duplex_vs_loop.py sophon
+    $SOPHON_HOME/.venv/bin/python studies/full_duplex_vs_loop.py sophon
+
+``SOPHON_HOME`` (or ``--sophon-home``) names the Sophon checkout.
     python studies/full_duplex_vs_loop.py report
 """
 
@@ -50,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import statistics
 import subprocess
@@ -686,8 +689,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("what", choices=["clips", "loop", "sophon", "report"])
     ap.add_argument("--lang", nargs="+", default=["fr", "en"])
-    ap.add_argument("--sophon-home", type=pathlib.Path, default=pathlib.Path.home() / "sophon-mac")
+    ap.add_argument("--sophon-home", type=pathlib.Path, default=os.environ.get("SOPHON_HOME"))
     a = ap.parse_args()
+    if a.what == "sophon" and a.sophon_home is None:
+        ap.error("the sophon run needs --sophon-home or SOPHON_HOME")
     if a.what == "clips":
         make_clips()
     elif a.what == "loop":
