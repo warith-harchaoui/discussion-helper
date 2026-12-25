@@ -500,24 +500,34 @@ def _mount_mcp(app: FastAPI) -> None:
     feature; an API that will not construct is an outage.
     """
     try:
-        from fastapi_mcp import FastApiMCP
+        from contextlib import asynccontextmanager
+
+        from fastmcp import FastMCP
     except ImportError:
         return
 
     try:
-        server = FastApiMCP(
-            app,
+        server = FastMCP.from_fastapi(
+            app=app,
             name="discussion-helper",
-            description=(
+            instructions=(
                 "Hold and watch a spoken conversation: start a session, follow "
                 "its transcript and latency, interrupt the agent, take a single "
                 "turn as text."
             ),
         )
-        if hasattr(server, "mount_http"):
-            server.mount_http()
-        else:  # pragma: no cover - legacy fastapi-mcp
-            server.mount()
+        mcp_app = server.http_app(path="/mcp", json_response=True)
+        orig_lifespan = app.router.lifespan_context
+
+        @asynccontextmanager
+        async def _combined_lifespan(target_app):
+            async with orig_lifespan(target_app):
+                async with mcp_app.lifespan(target_app):
+                    yield
+
+        app.router.lifespan_context = _combined_lifespan
+        for route in mcp_app.routes:
+            app.router.routes.append(route)
     except Exception as exc:  # pragma: no cover - version-pairing guard
         logger.warning(
             f"MCP surface not mounted ({type(exc).__name__}: {exc}). The HTTP "

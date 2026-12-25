@@ -97,11 +97,13 @@ all = ["discussion-helper[listen,speak,think,play]"]
 # The HTTP surface: sessions you can watch, interrupt and end, plus the
 # WebSocket that carries a remote client's audio both ways.
 server = ["fastapi>=0.110", "uvicorn>=0.29", "pydantic>=2.6", "websockets>=12"]
-# The same routes republished as agent tools. `mcp<2.0` is a pin with a
-# history: fastapi-mcp 0.4.0 against an unpinned mcp SDK raised a TypeError
-# out of create_app() — not an ImportError — and that took down a sibling's
-# entire HTTP API, not only its MCP routes.
-mcp = ["discussion-helper[server]", "fastapi-mcp>=0.3", "mcp<2.0"]
+# The MCP surface: FastMCP wraps the FastAPI app at /mcp (mcp 2.x on Python 3.11+,
+# fastmcp 3.x on Python 3.10).
+mcp = [
+    "discussion-helper[server]",
+    "fastmcp>=3.4,<4; python_version < '3.11'",
+    "fastmcp>=4.0,<5; python_version >= '3.11'",
+]
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.23",

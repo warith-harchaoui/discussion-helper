@@ -375,13 +375,13 @@ def test_connecting_to_an_unknown_session_closes_rather_than_hangs(
 def test_the_mcp_endpoint_is_mounted_and_the_api_survives_it(client: TestClient) -> None:
     """Both at once, because the second used to break the first.
 
-    fastapi-mcp 0.4.0 raised a TypeError out of create_app() in a sibling
+    fastmcp 0.4.0 raised a TypeError out of create_app() in a sibling
     package, and a guard that only caught ImportError let it through — so an
     optional surface took down every API route. The app must construct either
     way.
     """
     assert client.get("/health").status_code == 200
-    pytest.importorskip("fastapi_mcp")
+    pytest.importorskip("fastmcp")
     assert any(route.path == "/mcp" for route in client.app.routes)
 
 
