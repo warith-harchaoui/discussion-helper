@@ -35,7 +35,7 @@ dependencies = [
     # package reads — `init_logging`, `warning`, `Prompts` — are all still
     # exported there, and none of them was ever reached through the shell.
     # The floor stays at 2.9.0, where `Prompts` landed.
-    "os-helper>=2.9.0,<5",
+    "os-helper>=4.3.0,<5",
     # `discussion-helper` — the headline command, the one the README tells you
     # to run — is built with click, and it is the only command line this
     # package has. Until 0.1.0 click was declared nowhere: not a dependency,
@@ -88,7 +88,7 @@ speak = ["speaker-helper[kokoro,detect]>=0.8.0,<1"]
 # Answering, with whatever model fits this machine.
 # `llm.chat` and `llm.chat_stream`, verified against 1.4.x. The old `>=0.4.0`
 # predated the 1.0 boundary entirely.
-think = ["best-engine-ai-helper>=1.4.0,<2"]
+think = ["best-engine-ai-helper>=1.14.2,<2"]
 # Playing the audio out. Separate from `speak` because a caller that pipes the
 # audio somewhere else — a phone line, a browser — needs the voice and not the
 # sound card.

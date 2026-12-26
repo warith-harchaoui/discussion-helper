@@ -35,6 +35,7 @@ from collections.abc import Callable
 from typing import TypeVar
 
 import click
+import os_helper as osh
 
 from discussion_helper import __version__
 from discussion_helper.discussion import Discussion, Policy
@@ -264,24 +265,9 @@ def rehearse(
     _report(asyncio.run(discussion.run()), as_json)
 
 
-def _console_never_refuses_a_character() -> None:
-    """Print ``?`` for a character the console cannot encode, instead of crashing.
-
-    Redirected on Windows (``--help > help.txt``, a CI log), stdout takes the
-    legacy code page, cp1252, which has neither ⭐️ nor →: the last line of the
-    help killed the command. ``errors="replace"`` leaves every other character
-    as it is.
-    """
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
-
-
 def main() -> None:
     """Console-script entry point."""
-    _console_never_refuses_a_character()
-    import os_helper as osh
-
+    osh.console_never_refuses_a_character()
     osh.init_logging()
     cli()
 
