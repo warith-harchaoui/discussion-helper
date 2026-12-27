@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **`discussion-helper talk` lists every missing extra before the first word.** It checks `[listen]`, `[think]`, `[speak]` and `[play]` up front, then prints them all with the complete `pip install` command and exits 1. Each adapter used to find its own missing package only when first used, so a first conversation took one install per attempt.
+- **`rehearse` names no slowest stage under a millisecond.** `slowest_stage` returns `"none"` when the stages add up to less than 1 ms, as with the stand-ins of `rehearse`. The report prints "no stage measured" instead of sending the reader to a stage that took microseconds.
+- **The README states what `[all]` weighs.** It brings more than 2 GB the first time (torch, the voice, speech recognition). Thinking needs a local model server, Ollama by default.
+- **The Windows console fix comes from os-helper.** The cp1252 fix of the previous release now calls os-helper's `console_never_refuses_a_character()` in place of a local copy of that function. os-helper 4.3.0 is the new minimum.
+- **The `[think]` extra raises its floor of best-engine-ai-helper to 1.14.2.** Release 1.14.1 pins `mcp<2`, which fastmcp 4 contradicts. With both requested, pip fell back in silence on an older best-engine-ai-helper.
+- **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
