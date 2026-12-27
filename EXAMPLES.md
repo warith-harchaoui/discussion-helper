@@ -536,7 +536,7 @@ The staged interruption is the one worth running:
  you: bonjour
   it: bonjour bonjour (2) bonjour (3) (cut off)
 
-turn 1: 0 ms to first audio, slowest stage think
+turn 1: 0 ms to first audio, no stage measured (stand-ins answer instantly)
 ```
 
 Three sentences started before the barge-in landed, because the fake voice

@@ -163,13 +163,21 @@ class TurnTiming:
 
     @property
     def slowest_stage(self) -> str:
-        """Which stage to fix first. Naming it is most of fixing it."""
+        """Which stage to fix first, or ``"none"`` under a millisecond in total.
+
+        Naming it is most of fixing it.
+        """
         stages = {
             "endpoint": self.endpoint_s,
             "recognise": self.recognise_s,
             "think": self.think_s,
             "speak": self.speak_s,
         }
+        # Under a millisecond in total (rehearse's stand-ins answer at once)
+        # there is no slowest stage: the "0 ms ... slowest stage think" that
+        # rehearse printed sent a reader to fix a stage that took microseconds.
+        if sum(stages.values()) < 0.001:
+            return "none"
         return max(stages, key=lambda name: stages[name])
 
     def as_dict(self) -> dict[str, float | str]:

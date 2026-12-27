@@ -164,9 +164,14 @@ def _report(conversation: Conversation, as_json: bool) -> None:
     if conversation.timings:
         sys.stdout.write("\n")
         for index, timing in enumerate(conversation.timings, start=1):
+            slowest = timing.slowest_stage
+            verdict = (
+                "no stage measured (stand-ins answer instantly)"
+                if slowest == "none"
+                else f"slowest stage {slowest}"
+            )
             sys.stdout.write(
-                f"turn {index}: {timing.to_first_audio_s * 1000:.0f} ms to first "
-                f"audio, slowest stage {timing.slowest_stage}\n"
+                f"turn {index}: {timing.to_first_audio_s * 1000:.0f} ms to first audio, {verdict}\n"
             )
 
 
@@ -195,7 +200,22 @@ def talk(
     silence_timeout: float,
 ) -> None:
     """Hold a conversation at the microphone."""
-    from discussion_helper.adapters import LocalResponder, SpeakerVoice, VocalListener
+    from discussion_helper.adapters import (
+        LocalResponder,
+        SpeakerVoice,
+        VocalListener,
+        missing_talk_extras,
+    )
+
+    missing = missing_talk_extras()
+    if missing:
+        # All of it at once, before the user says a word: one gap per attempt
+        # turned a first conversation into four installs.
+        sys.stderr.write(
+            f"talk needs {', '.join(f'[{m}]' for m in missing)}. Install with:\n"
+            f"    pip install 'discussion-helper[{','.join(missing)}]'\n"
+        )
+        raise SystemExit(1)
 
     policy = _policy(
         no_barge_in=no_barge_in,

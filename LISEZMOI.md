@@ -61,6 +61,11 @@ Sous Linux et macOS il faut aussi `espeak-ng` (`apt install espeak-ng`,
 Chaque moitié s'installe seule si vous n'en voulez qu'une partie : `[listen]`,
 `[think]`, `[speak]`, `[play]`.
 
+Prévoyez plus de 2 Go la première fois. `[all]` apporte 73 paquets, dont
+torch (environ 1,1 Go, par la moitié qui écoute). La voix ajoute 354 Mo, la
+première reconnaissance 669 Mo. Répondre demande un serveur de modèle local, [Ollama](https://ollama.com) par
+défaut ; `best-engine-ai-helper` choisit le modèle pour la machine. `rehearse` n'a besoin de rien de tout cela.
+
 `[listen]`, c'est vocal-helper 5. Nommez la langue (`talk --language fr`) et
 whisper.cpp transcrit ; sans elle, c'est Nemotron 3.5, que vocal-helper a mesuré
 plus rapide et plus juste que whisper en direct. La première conversation sans
@@ -84,8 +89,8 @@ discussion-helper rehearse 'bonjour' 'ça va ?'
  you: ça va ?
   it: ça va ? ça va ? (2) ça va ? (3)
 
-turn 1: 0 ms to first audio, slowest stage think
-turn 2: 0 ms to first audio, slowest stage think
+turn 1: 0 ms to first audio, no stage measured (stand-ins answer instantly)
+turn 2: 0 ms to first audio, no stage measured (stand-ins answer instantly)
 ```
 
 Deux échanges, le tour de parole qui change quatre fois de main, la latence
@@ -117,7 +122,7 @@ discussion-helper rehearse "dis-moi tout" --sentences 6 --interrupt-after 0.25 -
  you: dis-moi tout
   it: dis-moi tout dis-moi tout (2) (cut off)
 
-turn 1: 0 ms to first audio, slowest stage think
+turn 1: 0 ms to first audio, no stage measured (stand-ins answer instantly)
 ```
 
 `(cut off)` est la boucle qui dit que la phrase sur laquelle elle a été coupée

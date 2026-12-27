@@ -551,7 +551,7 @@ La coupure mise en scène est celle qui vaut d'être lancée :
  you: bonjour
   it: bonjour bonjour (2) bonjour (3) (cut off)
 
-turn 1: 0 ms to first audio, slowest stage think
+turn 1: 0 ms to first audio, no stage measured (stand-ins answer instantly)
 ```
 
 Trois phrases ont démarré avant que la coupure n'arrive, parce que la voix

@@ -529,3 +529,38 @@ async def _in_thread(generator: object) -> AsyncIterator[str]:
         if piece is sentinel:
             return
         yield str(piece)
+
+
+#: What ``talk`` needs, as (extra, modules that prove it is installed).
+_TALK_EXTRAS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("listen", ("vocal_helper",)),
+    ("think", ("best_engine_ai_helper",)),
+    ("speak", ("speaker_helper",)),
+    ("play", ("sounddevice", "soundfile")),
+)
+
+
+def missing_talk_extras() -> list[str]:
+    """The extras ``talk`` lacks, found before the conversation starts.
+
+    Each adapter used to discover its own missing package only when first
+    used: with ``[listen]`` alone the user spoke, then the answer failed, then
+    the next install revealed the next gap. ``find_spec`` imports nothing.
+
+    Returns
+    -------
+    list of str
+        Extra names in pipeline order, empty when everything is there.
+
+    Examples
+    --------
+    >>> isinstance(missing_talk_extras(), list)
+    True
+    """
+    import importlib.util  # noqa: PLC0415
+
+    return [
+        extra
+        for extra, modules in _TALK_EXTRAS
+        if any(importlib.util.find_spec(m) is None for m in modules)
+    ]

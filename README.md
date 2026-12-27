@@ -59,6 +59,11 @@ On Linux and macOS the voice also needs `espeak-ng`
 Each half installs on its own if you only want some of it: `[listen]`,
 `[think]`, `[speak]`, `[play]`.
 
+Plan for more than 2 GB the first time. `[all]` brings 73 packages, torch
+among them (about 1.1 GB, through the listening half). The voice adds 354 MB,
+the first recognition 669 MB. Thinking needs a local model server, [Ollama](https://ollama.com) by default;
+`best-engine-ai-helper` picks the model for the machine. `rehearse` needs none of this.
+
 `[listen]` is vocal-helper 5. Name the language (`talk --language fr`) and
 whisper.cpp transcribes; leave it out and Nemotron 3.5 does, measured by
 vocal-helper both faster and closer than whisper live. The first conversation
@@ -81,8 +86,8 @@ discussion-helper rehearse 'bonjour' 'ça va ?'
  you: ça va ?
   it: ça va ? ça va ? (2) ça va ? (3)
 
-turn 1: 0 ms to first audio, slowest stage think
-turn 2: 0 ms to first audio, slowest stage think
+turn 1: 0 ms to first audio, no stage measured (stand-ins answer instantly)
+turn 2: 0 ms to first audio, no stage measured (stand-ins answer instantly)
 ```
 
 Two exchanges, the floor changing hands four times, and the latency reported
@@ -113,7 +118,7 @@ discussion-helper rehearse "dis-moi tout" --sentences 6 --interrupt-after 0.25 -
  you: dis-moi tout
   it: dis-moi tout dis-moi tout (2) (cut off)
 
-turn 1: 0 ms to first audio, slowest stage think
+turn 1: 0 ms to first audio, no stage measured (stand-ins answer instantly)
 ```
 
 `(cut off)` is the loop saying that the sentence it was cut on does **not**

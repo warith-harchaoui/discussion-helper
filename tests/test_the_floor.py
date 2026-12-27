@@ -575,3 +575,25 @@ def test_the_version_flag_reports_the_package_not_the_install() -> None:
     found = re.search(r"\d+\.\d+\.\d+", done.stdout)
     assert found, (done.stdout, done.stderr)
     assert found.group(0) == discussion_helper.__version__, done.stdout
+
+
+def test_under_a_millisecond_there_is_no_slowest_stage():
+    """rehearse printed "0 ms to first audio, slowest stage think": its stand-ins
+    take microseconds, and a reader went looking for a stage to fix."""
+    from discussion_helper.types import TurnTiming
+
+    assert TurnTiming(think_s=0.0002).slowest_stage == "none"
+    assert TurnTiming(think_s=0.3, speak_s=0.1).slowest_stage == "think"
+
+
+def test_talk_names_every_missing_extra_before_it_starts(monkeypatch):
+    """With [listen] alone, the user spoke, then the answer failed: one gap per try."""
+    from click.testing import CliRunner
+
+    from discussion_helper import adapters
+    from discussion_helper.cli import cli
+
+    monkeypatch.setattr(adapters, "missing_talk_extras", lambda: ["think", "speak"])
+    result = CliRunner().invoke(cli, ["talk"])
+    assert result.exit_code == 1
+    assert "pip install 'discussion-helper[think,speak]'" in result.output
