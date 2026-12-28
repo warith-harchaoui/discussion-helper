@@ -51,5 +51,5 @@ def test_a_journal_line_never_lands_in_the_json() -> None:
         check=False,
     )
     assert done.returncode == 0, done.stderr[-1500:]
-    assert json.loads(done.stdout)["utterances"][0]["text"] == "bonjour"
+    assert json.loads(done.stdout)["data"]["utterances"][0]["text"] == "bonjour"
     assert "journal line" in done.stderr

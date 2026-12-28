@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **`talk --json` and `rehearse --json` print one envelope, `{"ok", "data", "error"}`.** The transcript and the timings move under `data`. A failure while JSON was asked for sets `ok` to false and puts the exception type and its message in `error`, so a program never mistakes a crash for an empty conversation. Read `.data.utterances` where a script read `.utterances`.
+
 ### Changed
 
 - **`discussion-helper talk` lists every missing extra before the first word.** It checks `[listen]`, `[think]`, `[speak]` and `[play]` up front, then prints them all with the complete `pip install` command and exits 1. Each adapter used to find its own missing package only when first used, so a first conversation took one install per attempt.

@@ -351,7 +351,7 @@ def test_the_rehearse_command_actually_runs_the_loop() -> None:
         ["rehearse", "bonjour", "--sentences", "5", "--interrupt-after", "0.2", "--json"],
     )
     assert done.exit_code == 0, done.output
-    payload = json.loads(done.output)
+    payload = json.loads(done.output)["data"]
     assert [u["speaker"] for u in payload["utterances"]] == ["user", "agent"]
     assert payload["utterances"][1]["interrupted"] is True
     assert payload["interruption_rate"] == 1.0

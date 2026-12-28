@@ -31,7 +31,7 @@ def _failing(exc: BaseException):
 
 def test_a_refused_adapter_is_one_line_on_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(testing, "EchoResponder", _failing(RuntimeError("model server refused")))
-    result = CliRunner().invoke(cli, ["rehearse", "--json", "bonjour"])
+    result = CliRunner().invoke(cli, ["rehearse", "bonjour"])
     assert result.exit_code == 1
     assert "Traceback" not in result.output
     assert result.stdout == ""

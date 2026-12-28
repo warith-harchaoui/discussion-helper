@@ -27,7 +27,7 @@ the loop or is it the room"*, and this answers it in about a second.
 | `--max-sentences INTEGER` | Cap on reply length; `0` is none. |
 | `--grace SECONDS` | Delay before an interruption is believed. |
 | `--no-barge-in` | Strict half-duplex: the user may not interrupt. |
-| `--json` | Emit JSON. |
+| `--json` | Print the JSON envelope: `ok`, `data` (the transcript), `error`. |
 
 Staging an interruption is the useful trick here:
 
@@ -71,7 +71,7 @@ capture-helper), `[think]` (best-engine-ai-helper), `[speak]` (speaker-helper),
 | `--max-sentences INTEGER` | Cap on reply length; `0` is none. |
 | `--grace SECONDS` | Delay before an interruption is believed. |
 | `--no-barge-in` | Strict half-duplex: the user may not interrupt. |
-| `--json` | Emit JSON. |
+| `--json` | Print the JSON envelope: `ok`, `data` (the transcript), `error`. |
 
 ### The two options that decide how it feels
 

@@ -98,9 +98,10 @@ the same loop at the microphone:
 discussion-helper talk
 ```
 
-Speak, and it answers. Cut in, and it stops. `--json` replaces the prose with
-the transcript and the latency breakdown as machine-readable JSON, and
-[As a library](#as-a-library) is the same conversation driven from Python.
+Speak and it answers. Cut in and it stops. `--json` replaces the prose with
+one JSON envelope with three keys, `ok`, `data` and `error`. `data` holds the
+transcript and the latency breakdown. [As a library](#as-a-library) drives the
+same conversation from Python.
 
 ## Is it the loop or is it the room?
 

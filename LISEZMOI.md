@@ -101,10 +101,10 @@ installés, la même boucle au micro :
 discussion-helper talk
 ```
 
-Parlez : il répond. Coupez-le : il se tait. `--json` remplace la prose par la
-transcription et la décomposition de latence en JSON lisible par une machine ;
-[En bibliothèque](#en-bibliothèque) donne la même conversation pilotée depuis
-Python.
+Parlez, il répond. Coupez-le, il se tait. `--json` remplace la prose par une
+enveloppe JSON à trois clés, `ok`, `data` et `error`. `data` porte la
+transcription et la décomposition de latence. [En
+bibliothèque](#en-bibliothèque) pilote la même conversation depuis Python.
 
 ## Est-ce la boucle ou est-ce la pièce ?
 
