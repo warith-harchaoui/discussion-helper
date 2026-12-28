@@ -11,6 +11,10 @@
 - **The `[think]` extra raises its floor of best-engine-ai-helper to 1.14.2.** Release 1.14.1 pins `mcp<2`, which fastmcp 4 contradicts. With both requested, pip fell back in silence on an older best-engine-ai-helper.
 - **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
 
+### Fixed
+
+- **The journal goes to stderr, so `talk --json` stays valid JSON.** `main()` called `osh.init_logging()` without `stdout=False`. That function writes to stdout by default. A line logged by an adapter during the conversation landed in the middle of the transcript, which `jq` then refused.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed

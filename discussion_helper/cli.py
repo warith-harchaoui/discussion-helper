@@ -288,7 +288,9 @@ def rehearse(
 def main() -> None:
     """Console-script entry point."""
     osh.console_never_refuses_a_character()
-    osh.init_logging()
+    # The journal goes to stderr: stdout carries the transcript alone, so
+    # `talk --json | jq` reads JSON even while an adapter logs.
+    osh.init_logging(stdout=False)
     cli()
 
 
