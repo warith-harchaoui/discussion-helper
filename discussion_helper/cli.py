@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import sys
 from collections.abc import Callable
 from typing import TypeVar
@@ -40,6 +41,11 @@ import os_helper as osh
 from discussion_helper import __version__
 from discussion_helper.discussion import Discussion, Policy
 from discussion_helper.types import Conversation
+
+logger = logging.getLogger(__name__)
+
+#: Failures that come from outside the code: one line on stderr, exit 1.
+_ANTICIPATED = (OSError, ValueError, ImportError, RuntimeError)
 
 _Command = TypeVar("_Command", bound=Callable[..., None])
 
@@ -80,7 +86,31 @@ def _common(function: _Command) -> _Command:
     return function
 
 
+class _OneLineErrors(click.Group):
+    """The command group, whose anticipated failures read as one line.
+
+    A device, the network, a missing extra or the input failed: the reader
+    gets ``Error: <type>: <message>`` on stderr and exit 1, not the
+    traceback. Ctrl-C exits 130. Any other exception is a bug here and goes
+    through whole. The traceback still reaches the journal at DEBUG level.
+    """
+
+    def invoke(self, ctx: click.Context) -> object:
+        try:
+            return super().invoke(ctx)
+        # click's own Exit and Abort are RuntimeErrors: they pass untouched.
+        except (click.exceptions.Exit, click.Abort, click.ClickException):
+            raise
+        except KeyboardInterrupt:
+            click.echo("interrupted", err=True)
+            raise click.exceptions.Exit(130) from None
+        except _ANTICIPATED as exc:
+            logger.debug("command failed", exc_info=True)
+            raise click.ClickException(f"{type(exc).__name__}: {exc}") from exc
+
+
 @click.group(
+    cls=_OneLineErrors,
     context_settings={"help_option_names": ["-h", "--help"]},
     help=(
         "Hold a spoken conversation: listen, answer, speak — and stop the moment the user cuts in."

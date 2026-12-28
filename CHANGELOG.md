@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- **A failure from outside the code reads as one line.** An unreachable model server or a missing microphone ended `talk` on a Python traceback. A device, the network or a missing extra that fails now ends on a single line on stderr that names the exception type and its message, with exit code 1. Ctrl-C exits 130. Any other exception is a bug of this package and keeps its traceback, so that the bug gets reported.
 - **The journal goes to stderr, so `talk --json` stays valid JSON.** `main()` called `osh.init_logging()` without `stdout=False`. That function writes to stdout by default. A line logged by an adapter during the conversation landed in the middle of the transcript, which `jq` then refused.
 
 ## [0.6.1] - 2026-12-07
