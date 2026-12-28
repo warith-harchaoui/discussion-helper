@@ -44,3 +44,29 @@ def test_a_failure_in_json_mode_is_a_failed_envelope(monkeypatch: pytest.MonkeyP
         "data": None,
         "error": {"type": "RuntimeError", "message": "model server refused"},
     }
+
+
+def _talk_ready(monkeypatch: pytest.MonkeyPatch, exc: BaseException) -> None:
+    """Let ``talk`` past its extras check, then fail its conversation with *exc*."""
+    import discussion_helper.adapters as adapters
+    import discussion_helper.cli as cli_module
+
+    def failing_run(coro):
+        coro.close()
+        raise exc
+
+    monkeypatch.setattr(adapters, "missing_talk_extras", lambda: [])
+    monkeypatch.setattr(cli_module.asyncio, "run", failing_run)
+
+
+def test_ctrl_c_on_talk_exits_130(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An interrupted conversation did not finish: it never exits 0 (lot 7.5)."""
+    _talk_ready(monkeypatch, KeyboardInterrupt())
+    assert CliRunner().invoke(cli, ["talk"]).exit_code == 130
+
+
+def test_a_refused_adapter_on_talk_is_a_failed_envelope(monkeypatch: pytest.MonkeyPatch) -> None:
+    _talk_ready(monkeypatch, RuntimeError("pip install 'discussion-helper[speak]'"))
+    result = CliRunner().invoke(cli, ["talk", "--json"])
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["error"]["type"] == "RuntimeError"

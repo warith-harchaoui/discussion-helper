@@ -5,6 +5,7 @@
 ### Changed (breaking)
 
 - **`talk --json` and `rehearse --json` print one envelope, `{"ok", "data", "error"}`.** The transcript and the timings move under `data`. A failure while JSON was asked for sets `ok` to false and puts the exception type and its message in `error`, so a program never mistakes a crash for an empty conversation. Read `.data.utterances` where a script read `.utterances`.
+- **`talk` stopped by Ctrl-C exits 130.** It exited 0, as if the conversation had ended on its own. A missing adapter extra still exits 1, now with the failed envelope under `--json`.
 
 ### Changed
 

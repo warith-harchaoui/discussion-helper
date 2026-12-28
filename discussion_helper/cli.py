@@ -232,18 +232,10 @@ def talk(
         ) as discussion:
             return await discussion.run()
 
-    try:
-        conversation = asyncio.run(run())
-    except RuntimeError as exc:
-        # The adapters raise this with the install line for the half that is
-        # missing, which is more use than a traceback about a module the
-        # reader has never imported.
-        sys.stderr.write(f"{exc}\n")
-        raise SystemExit(1) from None
-    except KeyboardInterrupt:
-        sys.stderr.write("\n")
-        raise SystemExit(0) from None
-    _report(conversation, as_json)
+    # The adapters raise RuntimeError with the install line for the half that
+    # is missing; the group turns it into one line (and the failed envelope
+    # under --json). Ctrl-C exits 130 there too: a cut conversation did not end.
+    _report(asyncio.run(run()), as_json)
 
 
 @cli.command()
