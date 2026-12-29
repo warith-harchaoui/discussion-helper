@@ -35,8 +35,9 @@ from typing import TypeVar
 
 import click
 import os_helper as osh
+from os_helper import envelope
 
-from discussion_helper import __version__, envelope
+from discussion_helper import __version__
 from discussion_helper.discussion import Discussion, Policy
 from discussion_helper.types import Conversation
 

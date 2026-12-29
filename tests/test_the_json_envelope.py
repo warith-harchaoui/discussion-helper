@@ -2,7 +2,7 @@
 Every JSON the CLI prints is one envelope, ``{ok, data, error}``.
 
 The suite settled the contract on 2026-12-28 (see
-:mod:`discussion_helper.envelope`). ``talk --json`` and ``rehearse --json``
+:mod:`os_helper.envelope`). ``talk --json`` and ``rehearse --json``
 print the transcript inside it. A failure while JSON was asked for prints
 ``ok`` false with the exception in ``error``, so a program never has to tell
 an empty transcript from a crash.

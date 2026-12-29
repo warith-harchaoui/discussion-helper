@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Changed (breaking)
 
 - **`talk --json` and `rehearse --json` print one envelope, `{"ok", "data", "error"}`.** The transcript and the timings move under `data`. A failure while JSON was asked for sets `ok` to false and puts the exception type and its message in `error`, so a program never mistakes a crash for an empty conversation. Read `.data.utterances` where a script read `.utterances`.
@@ -9,6 +11,8 @@
 
 ### Changed
 
+- **Dependencies keep a floor only.** No requirement has an upper bound any more (`os-helper>=4.3.0` instead of `os-helper>=4.3.0,<5`). A cap published on PyPI stays frozen there, so each major of a sibling forced a release of this package before the two would install together.
+- **The JSON envelope comes from os-helper.** The command line builds on `os_helper.envelope` from os-helper 4.4.0, which replaces this package's own copy. What it prints stays the same.
 - **`discussion-helper talk` lists every missing extra before the first word.** It checks `[listen]`, `[think]`, `[speak]` and `[play]` up front, then prints them all with the complete `pip install` command and exits 1. Each adapter used to find its own missing package only when first used, so a first conversation took one install per attempt.
 - **`rehearse` names no slowest stage under a millisecond.** `slowest_stage` returns `"none"` when the stages add up to less than 1 ms, as with the stand-ins of `rehearse`. The report prints "no stage measured" instead of sending the reader to a stage that took microseconds.
 - **The README states what `[all]` weighs.** It brings more than 2 GB the first time (torch, the voice, speech recognition). Thinking needs a local model server, Ollama by default.
