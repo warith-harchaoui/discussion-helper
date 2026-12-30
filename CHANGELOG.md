@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **`discussion-helper-mcp` sets up logging before it serves.** The API's journal reaches stderr, as it already did under the command line. Its INFO lines used to be dropped, while its warnings reached only Python's last-resort handler.
+
 ## [0.7.0] - 2026-12-29
 
 ### Changed (breaking)

@@ -30,8 +30,9 @@ classifiers = [
 # is what lets the hard part be tested in CI, and what lets somebody bring
 # their own recogniser without uninstalling ours.
 dependencies = [
-    # The three names this package reads are `init_logging`, `warning` and
-    # `Prompts`. The floor stays at 2.9.0, where `Prompts` landed.
+    # The names this package reads are `init_logging`, `Prompts`,
+    # `console_never_refuses_a_character` and `envelope`. The floor is 4.4.0,
+    # where `envelope` landed.
     "os-helper>=4.4.0",
     # `discussion-helper` — the headline command, the one the README tells you
     # to run — is built with click, and it is the only command line this

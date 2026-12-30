@@ -113,8 +113,13 @@ def cli(host: str, port: int) -> int:
         )
         return 2
 
+    import os_helper as osh
+
     from discussion_helper.api import create_app
 
+    # The API's own journal goes to stderr; without this, its INFO lines were
+    # dropped and its warnings reached only logging's last-resort handler.
+    osh.init_logging(stdout=False)
     # One worker, and here it is not an optimisation. Sessions live in this
     # process's memory and hold this machine's microphone; a second worker
     # would answer half the requests about conversations it cannot see.

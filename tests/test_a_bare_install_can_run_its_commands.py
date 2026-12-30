@@ -169,3 +169,31 @@ def test_the_mcp_launcher_names_the_extra_instead_of_tracebacking() -> None:
         assert mcp.main([]) == 2
     finally:
         builtins.__import__ = real_import
+
+
+def test_the_mcp_server_journal_reaches_stderr(monkeypatch, capsys) -> None:
+    """The API's INFO lines reach stderr once the server runs, stdout stays empty.
+
+    `discussion-helper-mcp` started uvicorn with no logging set up, so every
+    `discussion_helper.api` record below WARNING was dropped. The server is
+    replaced by a stand-in that logs the way a request handler would.
+    """
+    import logging
+
+    import uvicorn
+
+    from discussion_helper import mcp
+
+    def serve(app, **_kwargs):  # type: ignore[no-untyped-def]
+        logging.getLogger("discussion_helper.api").info("session opened")
+
+    monkeypatch.setattr(uvicorn, "run", serve)
+    root = logging.getLogger()
+    saved = (root.handlers[:], root.level, root.propagate)
+    try:
+        assert mcp.main([]) == 0
+    finally:
+        root.handlers[:], root.level, root.propagate = saved
+    captured = capsys.readouterr()
+    assert "session opened" in captured.err
+    assert captured.out == ""
